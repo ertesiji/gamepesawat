@@ -23,8 +23,7 @@
   body.mobile-mode #frame { height: min(calc(100dvh - var(--bar)), 177.78vw); max-width: 100vw; }
   body.mobile-mode #bar { gap: 3px; }
   body.mobile-mode #bar button { width: 42px; height: 42px; }
-  @media (max-aspect-ratio: 9/16) { #frame { width: 100vw; height: calc(100dvh - var(--bar)); } }
-  @media (min-aspect-ratio: 9/16) { #frame { height: min(calc(100dvh - var(--bar)), 177.78vw); } }
+  /* Keep the original 9:16 game viewport on narrow and wide screens. */
   @media (orientation: landscape) and (max-height: 520px) { :root { --bar: 40px; } #frame { height: calc(100dvh - var(--bar)); width: auto; } #bar button { height: 34px; } }
   html, body { margin: 0; height: 100%; background: #05080b; color: #fff; overflow: hidden; }
   body { display: grid; grid-template-rows: auto auto; place-items: center; align-content: center; font-family: Poppins, system-ui, sans-serif; }
