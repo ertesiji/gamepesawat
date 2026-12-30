@@ -91,13 +91,38 @@
   #bar button.install { display: none; }
   #bar button.install.available { display: grid; }
   @media (hover: none) and (pointer: coarse) { #bar button { width: 44px; height: 44px; } } #bar .s { fill: #fff; } #bar button:focus-visible { outline: 2px solid #5c97ff; }
+
+  /* Touch controller: visible only in mobile mode on touch devices. */
+  #touchControls { position:absolute; inset:auto 0 2.5% 0; z-index:8; display:none; justify-content:space-between; align-items:end; padding:0 4%; pointer-events:none; }
+  body.mobile-mode #touchControls { display:flex; }
+  .touch-pad { display:grid; grid-template-columns:repeat(3, min(12cqw,54px)); grid-template-rows:repeat(2,min(12cqw,54px)); gap:5px; pointer-events:auto; }
+  .touch-pad button, .touch-actions button { border:1px solid rgba(255,255,255,.38); color:#fff; background:rgba(5,18,32,.68); backdrop-filter:blur(8px); border-radius:14px; font:700 18px system-ui; box-shadow:0 3px 12px #0006; touch-action:none; user-select:none; }
+  .touch-pad button:active, .touch-actions button:active, .touch-pad button.down { background:rgba(31,92,240,.85); transform:scale(.96); }
+  .touch-pad [data-dir="up"] { grid-column:2; grid-row:1; } .touch-pad [data-dir="left"] { grid-column:1; grid-row:2; } .touch-pad [data-dir="down"] { grid-column:2; grid-row:2; } .touch-pad [data-dir="right"] { grid-column:3; grid-row:2; }
+  .touch-actions { display:grid; grid-template-columns:repeat(2,min(15cqw,66px)); gap:7px; pointer-events:auto; }
+  .touch-actions button { min-height:48px; padding:5px; font-size:10px; letter-spacing:.02em; }
+  .touch-actions .weapon { grid-column:span 2; background:rgba(31,92,240,.78); }
+  @media (pointer:fine) { #touchControls { display:none !important; } }
+
   .bare .play, .bare .marks { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { .inc svg { animation: none; } }
 </style>
 </head>
 <body>
 <div id="load">Menyiapkan lembah…</div>
-<div id="frame"><canvas id="gl"></canvas></div>
+<div id="frame"><canvas id="gl"></canvas><div id="touchControls" aria-label="Kontrol pesawat">
+  <div class="touch-pad">
+    <button type="button" data-dir="up" aria-label="Naik">▲</button>
+    <button type="button" data-dir="left" aria-label="Belok kiri">◀</button>
+    <button type="button" data-dir="down" aria-label="Turun">▼</button>
+    <button type="button" data-dir="right" aria-label="Belok kanan">▶</button>
+  </div>
+  <div class="touch-actions">
+    <button type="button" data-action="flare">FLARE</button>
+    <button type="button" data-action="weapon">SENJATA</button>
+    <button type="button" class="weapon" data-action="cycle">GANTI SENJATA · 1</button>
+  </div>
+</div></div>
 <div id="bar" role="toolbar" aria-label="Kontrol permainan"><button type="button" aria-label="Jeda atau lanjutkan"></button><button type="button" aria-label="Ulang permainan"></button><button type="button" aria-label="Suara"></button><button type="button" id="mobileMode" aria-label="Mode mobile" title="Mode mobile" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 18.5h4"/></svg></button><button type="button" id="installApp" class="install" aria-label="Install aplikasi" title="Install aplikasi"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></button></div>
 <script>
 (() => {
