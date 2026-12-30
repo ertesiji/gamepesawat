@@ -59,9 +59,12 @@ async function start() {
   });
   touch.querySelector('[data-action="flare"]').addEventListener('pointerdown', (e) => { e.preventDefault(); if (state === 'play') sim.flare(); });
   const weaponButton = touch.querySelector('[data-action="cycle"]');
-  const selectWeapon = (n) => { sim.setWeapon(n); weaponButton.textContent = 'GANTI SENJATA · ' + n; };
+  const selectWeapon = (n) => { sim.setWeapon(n); weaponButton.setAttribute('aria-label', 'Ganti senjata, tipe ' + n); weaponButton.title = 'Senjata ' + n + ': ' + ['Kanon','Mitraliur','Meriam berat','Rudal kendali','Roket cepat'][n-1]; };
   touch.querySelector('[data-action="cycle"]').addEventListener('click', () => selectWeapon(sim.weaponMode % 5 + 1));
-  touch.querySelector('[data-action="weapon"]').addEventListener('click', () => { if (state === 'play') sim.fireWeapon?.(); });
+  const fireButton = touch.querySelector('[data-action="weapon"]');
+  const fireDown = (e) => { e.preventDefault(); if (state === 'play') sim.setWeaponTrigger?.(true); };
+  const fireUp = () => sim.setWeaponTrigger?.(false);
+  fireButton.addEventListener('pointerdown', fireDown); fireButton.addEventListener('pointerup', fireUp); fireButton.addEventListener('pointercancel', fireUp); fireButton.addEventListener('lostpointercapture', fireUp);
   const KICK = { crash: 1.1, die: 1.2, over: 1.4 };
   function advance(dt) {
     pace += ((sim.mode === 'fall' ? 0.5 : 1) - pace) * Math.min(1, dt * 5); dt *= pace; if (sim.mode === 'idle') idle(); else stick();
@@ -75,7 +78,7 @@ async function start() {
   const bar = document.getElementById('bar'), svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, SPK = '<path class="s" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>';
   const paint = () => { const [a, b, c] = bar.children; a.innerHTML = playing ? svg('<path class="s" d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/>') : svg('<path class="s" d="M7 4.5v15l12.5-7.5z"/>'); a.disabled = state === 'start' || state === 'over'; a.title = a.ariaLabel = playing ? 'Jeda (spasi)' : 'Lanjut (spasi)'; b.innerHTML = svg('<path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5V9h4.5"/>'); b.disabled = state === 'start'; b.title = b.ariaLabel = 'Ulang dari awal (R)'; c.innerHTML = svg(SPK + (sound.on ? '<path d="M15.5 9a4 4 0 0 1 0 6M18.3 6.2a8 8 0 0 1 0 11.6"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>')); c.title = c.ariaLabel = sound.on ? 'Matikan suara (M)' : 'Nyalakan suara (M)'; };
   function play() { sound.unlock(); fx.clear(); hud.fresh(); sim.begin(); chase.snap(); state = 'play'; playing = true; ending = 0; last = 0; hud.screen(null); document.activeElement?.blur?.(); sound.music('play'); paint(); }
-  function pause(on) { if (state !== 'play' && state !== 'pause') return; state = on ? 'pause' : 'play'; playing = !on; last = 0; if (on) for (const k in keys) keys[k] = false; hud.screen(on ? 'pause' : null); if (!on) document.activeElement?.blur?.(); sound.hold(on); paint(); }
+  function pause(on) { if (state !== 'play' && state !== 'pause') return; state = on ? 'pause' : 'play'; playing = !on; last = 0; if (on) { for (const k in keys) keys[k] = false; sim.setWeaponTrigger?.(false); } hud.screen(on ? 'pause' : null); if (!on) document.activeElement?.blur?.(); sound.hold(on); paint(); }
   function finish() { state = 'over'; const record = sim.score > best; if (record) { best = sim.score; try { localStorage.setItem('jet-v3-best', best); } catch { /* private mode */ } } hud.screen('over', { score: sim.score, best, record: record && sim.score > 0, kills: sim.kills, dodged: sim.dodged }); paint(); }
   const go = () => (state === 'pause' ? pause(false) : state === 'play' ? 0 : play()), mute = () => { sound.toggle(); paint(); };
   [() => pause(playing), play, mute].forEach((fn, i) => { bar.children[i].onclick = (e) => { e.currentTarget.blur(); fn(); }; });
