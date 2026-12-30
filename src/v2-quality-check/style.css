@@ -1,0 +1,11 @@
+:root { --bar: 136px; --play: 84px; }
+:root:has(.clean), :root:has(:fullscreen), :root:fullscreen { --bar: 0px; }
+body { grid-template-rows: auto auto auto; }
+#bar { height: var(--play); }
+#levels { display: none; align-items: center; gap: 6px; height: calc(var(--bar) - var(--play)); width: max(var(--h) * .5625, min(100vw, 380px)); padding: 8px 6px 0; }
+.ready:not(.clean) #levels { display: flex; } :fullscreen #levels { display: none !important; }
+#levels span { flex: none; padding: 0 6px 0 9px; color: #c3d0da; font: 500 13px Poppins, system-ui, sans-serif; }
+#levels button { flex: 1; min-width: 0; height: 44px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .1); color: #fff; font: 600 16px Poppins, system-ui, sans-serif; cursor: pointer; transition: background .15s; }
+#levels button:hover { background: rgba(255, 255, 255, .2); }
+#levels button[aria-pressed="true"] { background: #1f5cf0; }
+#levels button:focus-visible { outline: 2px solid #5c97ff; outline-offset: 2px; }

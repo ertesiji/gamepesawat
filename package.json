@@ -1,0 +1,19 @@
+{
+  "name": "jet-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "sound:quality-check": "node tools/sound.mjs quality-check && node build.mjs v2-quality-check",
+    "sound:v3": "node tools/game-sound.mjs && node build.mjs v3",
+    "dev": "node build.mjs && esbuild --servedir=. --serve=5188"
+  },
+  "dependencies": {
+    "@fontsource-variable/space-grotesk": "6.0.0",
+    "@fontsource/poppins": "6.0.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
