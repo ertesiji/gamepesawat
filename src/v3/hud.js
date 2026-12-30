@@ -9,7 +9,7 @@ export function makeHud(root, act) {
   const el = (c, p = root, html = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = html; p.appendChild(e); return e; };
   const red = el('red'), marks = el('marks'), hud = el('play'); el('shade', hud);
   const top = el('top', hud, `<div class="wave"></div><div class="score">0</div>`), gaugeBox = el('hud', hud), kit = el('kit', hud, `<div class="row"><span>${TEXT.armor}</span><div class="armor"><i></i></div></div><div class="row"><span>${TEXT.flare} ${key('F')}</span><div class="pips">${'<i><b></b></i>'.repeat(GAME.flares)}</div></div>`), msg = el('msg', hud);
-  const weaponNames = ['KANON','MITRALIUR','MERIAM BERAT','RUDAL KENDALI','ROKET CEPAT']; const weaponReadout = el('weapon-readout', hud, 'SENJATA · KANON'); const wave = top.children[0], score = top.children[1], armor = kit.querySelector('.armor i'), pips = [...kit.querySelectorAll('.pips b')], gauge = makeGauge(gaugeBox);
+  const weaponNames = ['KANON','MITRALIUR','MERIAM BERAT','RUDAL KENDALI','ROKET CEPAT']; const weaponReadout = el('weapon-readout', hud, ''); const wave = top.children[0], score = top.children[1], armor = kit.querySelector('.armor i'), pips = [...kit.querySelectorAll('.pips b')], gauge = makeGauge(gaugeBox);
   const screen = el('screen'), q = (c, h) => `<div class="${c}">${h}</div>`, lines = (t) => t.split('|').map((l) => `<div>${l}</div>`).join('');
   const button = (label, k) => `<button type="button" class="go">${label}${key(k)}</button>`;
   const SCREENS = {
@@ -34,7 +34,7 @@ export function makeHud(root, act) {
       if (e.k === 'kill') { const f = el('plus', marks, `+${e.n}`), p = S.see(e.p); if (p) { put(f, p); f.animate([{ opacity: 1, translate: '-50% -50%' }, { opacity: 0, translate: '-50% -260%' }], { duration: 900, easing: 'ease-out' }).onfinish = () => f.remove(); } else f.remove(); }
     },
     update(S) {
-      const t = S.t, on = S.mode === 'play'; root.classList.toggle('flying', on); weaponReadout.textContent = 'SENJATA · ' + weaponNames[(S.weaponMode || 1) - 1]; if (!on) { ret.hidden = true; for (const e of [...foes, ...hot]) e.hidden = true; if (t > until) { msg.innerHTML = html = ''; rank = 0; } red.style.setProperty('--a', 0); return; }
+      const t = S.t, on = S.mode === 'play'; root.classList.toggle('flying', on); weaponReadout.setAttribute('aria-label', 'Senjata aktif: ' + weaponNames[(S.weaponMode || 1) - 1]); if (!on) { ret.hidden = true; for (const e of [...foes, ...hot]) e.hidden = true; if (t > until) { msg.innerHTML = html = ''; rank = 0; } red.style.setProperty('--a', 0); return; }
       const th = S.threat; if (th && th.eta < 2.3) tell(S.flares ? `${TEXT.missile} ${TEXT.useFlare} ${key('F')}` : TEXT.noFlare, 'bad', 0.12, 3, t); else if (S.low > 0.55) tell(TEXT.pull, 'bad', 0.25, 3, t); if (t > until && html) { msg.innerHTML = html = ''; rank = 0; }
       if (shown !== S.score) { const d = S.score - shown; shown = Math.abs(d) < 3 ? S.score : shown + d * 0.18; score.textContent = num(shown); }
       armor.style.scale = `${clamp(S.hp / GAME.hp)} 1`; armor.parentNode.classList.toggle('bad', S.hp <= 34); pips.forEach((p, i) => { p.style.scale = `${i < S.flares ? 1 : i === S.flares ? S.refill : 0} 1`; p.classList.toggle('full', i < S.flares); }); if (S.flares < lastFlares) kit.querySelector('.pips').animate([{ scale: '1.08' }, { scale: '1' }], 180); lastFlares = S.flares;
