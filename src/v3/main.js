@@ -17,14 +17,18 @@ import { makeSound } from './sound.js';
 const LOOK = 6, qs = new URLSearchParams(location.search), frame = document.getElementById('frame'), canvas = document.getElementById('gl');
 
 async function start() {
-  try { for (const [name, file, weight] of FONTS) document.fonts.add(await new FontFace(name, file, { weight }).load()); } catch (e) { console.warn('font skipped', e); }
-  await new Promise((r) => setTimeout(r, 30)); // let the loading text paint
+  // Do not block game startup on optional font decoding; system fonts render immediately.
+  Promise.all(FONTS.map(async ([name, file, weight]) => {
+    try { document.fonts.add(await new FontFace(name, file, { weight }).load()); }
+    catch (e) { console.warn('font skipped', e); }
+  }));
+  await new Promise((r) => setTimeout(r, 16)); // let the loading text paint
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: qs.has('test') });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false; makeTextures(renderer);
   const world = makeWorld(), jetScene = new THREE.Scene(), jet = makeJet(jetScene), key = new THREE.DirectionalLight(), hemi = new THREE.HemisphereLight(), wKey = new THREE.DirectionalLight(), wHemi = new THREE.HemisphereLight(); jetScene.add(jet.root, key, key.target, hemi); world.scene.add(wKey, wHemi);
-  key.castShadow = true; Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 80 }); key.shadow.mapSize.set(1536, 1536); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.04;
-  const cam = new THREE.PerspectiveCamera(62, 9 / 16, 2, 20000), prev = cam.clone(); let scale = clamp(+(qs.get('q') || 1), 0.3, 2);
+  key.castShadow = true; Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 80 }); const lowPower = (navigator.deviceMemory || 4) <= 4 || (navigator.hardwareConcurrency || 4) <= 4 || matchMedia('(pointer: coarse)').matches; key.shadow.mapSize.set(lowPower ? 1024 : 1536, lowPower ? 1024 : 1536); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.04;
+  const cam = new THREE.PerspectiveCamera(62, 9 / 16, 2, 20000), prev = cam.clone(); const mobile = matchMedia('(pointer: coarse)').matches; const suggestedScale = lowPower ? (mobile ? 0.68 : 0.78) : (mobile ? 0.82 : 1); let scale = clamp(qs.has('q') ? +qs.get('q') : suggestedScale, 0.3, 2);
   const size = () => [Math.round((900 * scale) / 2) * 2, Math.round((1600 * scale) / 2) * 2]; renderer.setPixelRatio(1); renderer.setSize(...size(), false); const ball = { value: new THREE.Vector4() }, pipe = new Pipeline(renderer, ...size(), ball);
   { const l = pipe.look(LOOK), pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene(), sky = world.scene.children[0].children.find((m) => m.geometry.type === 'SphereGeometry').clone(), sea = new THREE.Mesh(new THREE.CircleGeometry(60, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.02, 0.045, 0.07) })); sea.position.y = -4; s.add(sky, sea); // reflections on the jet
     jetScene.environment = pm.fromScene(s, 0.02, 0.1, 200).texture; jetScene.environmentIntensity = 0.8;
@@ -78,7 +82,7 @@ async function start() {
   requestAnimationFrame(function loop(now) {
     requestAnimationFrame(loop); if (!playing || renderer.getContext().isContextLost()) { last = 0; return; }
     const dt = last ? (now - last) / 1000 : 1 / 60; last = now; tick(Math.min(dt, 0.05));
-    if (!qs.has('q') && ++seen > 60) { slow = slow * 0.96 + dt * 0.04; if (seen > 150 && slow > 1 / 40 && scale > 0.5) { scale *= 0.82; renderer.setSize(...size(), false); pipe.resize(...size()); seen = 0; slow = 0; } } // drop resolution if this machine cannot keep up
+    if (!qs.has('q') && ++seen > 60) { slow = slow * 0.96 + dt * 0.04; if (seen > 150 && slow > 1 / 40 && scale > 0.42) { scale = Math.max(0.42, scale * 0.82); renderer.setSize(...size(), false); pipe.resize(...size()); seen = 0; slow = 0; } } // drop resolution if this machine cannot keep up
   });
 }
 // The GPU can drop the page (sleep, driver reset, too many 3D tabs). Rebuild instead of staying black.
