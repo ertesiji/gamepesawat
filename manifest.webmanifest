@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Game Pesawat",
+  "short_name": "Game Pesawat",
+  "description": "Game pesawat tempur 3D. Terbang, hindari rudal, dan raih skor tertinggi.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05080b",
+  "theme_color": "#05080b",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
