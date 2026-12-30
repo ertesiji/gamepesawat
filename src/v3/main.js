@@ -49,6 +49,19 @@ async function start() {
   // before the first start the jet flies itself, as a moving backdrop for the menu
   const idle = () => { const t = sim.t, d = 70 * Math.sin(t * 0.33), y = 92 + 26 * Math.sin(t * 0.21); sim.input.x = clamp((d - sim.d) / 55, -0.6, 0.6); sim.input.y = clamp((y - sim.p.y) / 40, -0.5, 0.5); };
   const keys = {}, stick = () => { sim.input.x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0); sim.input.y = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0); };
+  const touch = document.getElementById('touchControls');
+  const setTouch = (dir, down) => { keys[({up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'})[dir]] = down; stick(); };
+  touch.querySelectorAll('[data-dir]').forEach((button) => {
+    const dir = button.dataset.dir;
+    button.addEventListener('pointerdown', (e) => { e.preventDefault(); button.setPointerCapture(e.pointerId); button.classList.add('down'); setTouch(dir, true); });
+    const release = (e) => { e.preventDefault(); button.classList.remove('down'); setTouch(dir, false); };
+    button.addEventListener('pointerup', release); button.addEventListener('pointercancel', release); button.addEventListener('lostpointercapture', () => { button.classList.remove('down'); setTouch(dir, false); });
+  });
+  touch.querySelector('[data-action="flare"]').addEventListener('pointerdown', (e) => { e.preventDefault(); if (state === 'play') sim.flare(); });
+  const weaponButton = touch.querySelector('[data-action="cycle"]');
+  const selectWeapon = (n) => { sim.setWeapon(n); weaponButton.textContent = 'GANTI SENJATA · ' + n; };
+  touch.querySelector('[data-action="cycle"]').addEventListener('click', () => selectWeapon(sim.weaponMode % 5 + 1));
+  touch.querySelector('[data-action="weapon"]').addEventListener('click', () => { if (state === 'play') sim.fireWeapon?.(); });
   const KICK = { crash: 1.1, die: 1.2, over: 1.4 };
   function advance(dt) {
     pace += ((sim.mode === 'fall' ? 0.5 : 1) - pace) * Math.min(1, dt * 5); dt *= pace; if (sim.mode === 'idle') idle(); else stick();
@@ -69,7 +82,7 @@ async function start() {
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return; const c = e.code;
     if (c.startsWith('Arrow')) { keys[c] = true; e.preventDefault(); } if (e.repeat) { if (c === 'Space' || c === 'Enter') e.preventDefault(); return; }
-    if (c === 'KeyF' && state === 'play') sim.flare(); if (c === 'KeyM') mute(); if (c === 'KeyR' && state !== 'start') play(); if (c === 'KeyH') frame.classList.toggle('bare');
+    if (c === 'KeyF' && state === 'play') sim.flare(); if (/^Digit[1-5]$/.test(c)) selectWeapon(+c.slice(5)); if (c === 'KeyM') mute(); if (c === 'KeyR' && state !== 'start') play(); if (c === 'KeyH') frame.classList.toggle('bare');
     if (c === 'Enter' || c === 'NumpadEnter') { if (state !== 'play') { go(); e.preventDefault(); } } if (c === 'Space' || c === 'KeyP' || c === 'Escape') { if (state === 'play' || state === 'pause') pause(state === 'play'); else if (c === 'Space') go(); e.preventDefault(); }
   });
   addEventListener('keyup', (e) => { if (e.code.startsWith('Arrow')) keys[e.code] = false; });
