@@ -43,13 +43,13 @@
   .score { font-size: 9.6cqw; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .msg { position: absolute; left: 4cqw; right: 4cqw; top: 38cqw; text-align: center; font-size: 6.4cqw; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
   .msg.yel, .yel { color: #ffcb1f; } .msg.bad { color: #ff6a50; }
-  .hud { position: absolute; left: 6.4cqw; top: 146.5cqw; width: 24cqw; height: 24cqw; background: radial-gradient(closest-side, rgba(3, 12, 24, .5), rgba(3, 12, 24, .34) 70%, rgba(3, 12, 24, 0)); text-shadow: none; }
+  .hud { position: absolute; left: 3.5cqw; top: 29cqw; width: 23cqw; height: 23cqw; background: radial-gradient(closest-side, rgba(3, 12, 24, .5), rgba(3, 12, 24, .34) 70%, rgba(3, 12, 24, 0)); text-shadow: none; }
   .hud svg { width: 100%; height: 100%; overflow: visible; stroke: none; stroke-linecap: round; }
   .hud text { fill: #fff; text-anchor: middle; font-variant-numeric: tabular-nums; }
   .hud .v { font-size: 28px; font-weight: 700; } .hud .u { font-size: 12px; font-weight: 500; }
   .track { stroke: #fff; stroke-opacity: .28; stroke-width: 3; } .zone { stroke: #ff4a2e; stroke-width: 3; }
   .fill { stroke: #5c97ff; stroke-width: 4.2; } .hot .fill { stroke: #ff4a2e; } .needle { stroke: #fff; stroke-width: 3.4; }
-  .kit { position: absolute; right: 6.4cqw; top: 151.5cqw; width: 46cqw; display: grid; gap: 3.2cqw; }
+  .kit { position: absolute; right: 4cqw; top: 31cqw; width: 47cqw; display: grid; gap: 3.2cqw; }
   .row { display: grid; grid-template-columns: 18cqw 1fr; align-items: center; font-size: 3.7cqw; font-weight: 600; line-height: 1; white-space: nowrap; }
   .armor { height: 2.5cqw; border-radius: 2cqw; background: rgba(255, 255, 255, .26); overflow: hidden; }
   .armor i { display: block; height: 100%; border-radius: inherit; background: #fff; transform-origin: left; transition: scale .25s ease-out; }
@@ -92,15 +92,16 @@
   #bar button.install.available { display: grid; }
   @media (hover: none) and (pointer: coarse) { #bar button { width: 44px; height: 44px; } } #bar .s { fill: #fff; } #bar button:focus-visible { outline: 2px solid #5c97ff; }
 
+  .weapon-readout { position:absolute; z-index:3; left:50%; top:4.2cqw; translate:-50% 0; padding:1.5cqw 3cqw; border:1px solid rgba(255,255,255,.28); border-radius:2.5cqw; background:rgba(3,12,24,.62); color:#ffcb1f; font-size:3.2cqw; font-weight:700; letter-spacing:.05em; white-space:nowrap; text-shadow:0 1px 5px #000; }
   /* Touch controller: visible only in mobile mode on touch devices. */
-  #touchControls { position:absolute; inset:auto 0 2.5% 0; z-index:8; display:none; justify-content:space-between; align-items:end; padding:0 4%; pointer-events:none; }
+  #touchControls { position:absolute; inset:auto 0 max(2.5%, env(safe-area-inset-bottom)) 0; z-index:8; display:none; justify-content:space-between; align-items:end; padding:0 4%; pointer-events:none; }
   body.mobile-mode #touchControls { display:flex; }
-  .touch-pad { display:grid; grid-template-columns:repeat(3, min(12cqw,54px)); grid-template-rows:repeat(2,min(12cqw,54px)); gap:5px; pointer-events:auto; }
+  .touch-pad { display:grid; grid-template-columns:repeat(3, min(11.5cqw,52px)); grid-template-rows:repeat(2,min(11.5cqw,52px)); gap:5px; pointer-events:auto; }
   .touch-pad button, .touch-actions button { border:1px solid rgba(255,255,255,.38); color:#fff; background:rgba(5,18,32,.68); backdrop-filter:blur(8px); border-radius:14px; font:700 18px system-ui; box-shadow:0 3px 12px #0006; touch-action:none; user-select:none; }
   .touch-pad button:active, .touch-actions button:active, .touch-pad button.down { background:rgba(31,92,240,.85); transform:scale(.96); }
   .touch-pad [data-dir="up"] { grid-column:2; grid-row:1; } .touch-pad [data-dir="left"] { grid-column:1; grid-row:2; } .touch-pad [data-dir="down"] { grid-column:2; grid-row:2; } .touch-pad [data-dir="right"] { grid-column:3; grid-row:2; }
-  .touch-actions { display:grid; grid-template-columns:repeat(2,min(15cqw,66px)); gap:7px; pointer-events:auto; }
-  .touch-actions button { min-height:48px; padding:5px; font-size:10px; letter-spacing:.02em; }
+  .touch-actions { display:grid; grid-template-columns:repeat(2,min(14cqw,62px)); gap:7px; pointer-events:auto; }
+  .touch-actions button { min-height:46px; padding:5px; font-size:10px; letter-spacing:.02em; }
   .touch-actions .weapon { grid-column:span 2; background:rgba(31,92,240,.78); }
   @media (pointer:fine) { #touchControls { display:none !important; } }
 
