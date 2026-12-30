@@ -14,7 +14,7 @@ const zBridge = route(BRIDGE).z, DECK = [84, 98];
 const turnTo = (dir, want, max) => { const k = clamp(dir.dot(want), -1, 1), ang = Math.acos(k); if (ang <= max || ang < 1e-4) return dir.copy(want); c.copy(want).addScaledVector(dir, -k); if (c.lengthSq() < 1e-8) c.set(dir.y, -dir.x, 0.01); return dir.multiplyScalar(Math.cos(max)).addScaledVector(c.normalize(), Math.sin(max)).normalize(); };
 
 export function makeSim(seed = (Math.random() * 1e9) | 0) {
-  const R = rng(seed), rnd = (x, y) => x + (y - x) * R(), S = { input: { x: 0, y: 0 }, weaponMode: 1, events: [], onShift: [], t: 0, mode: 'idle' }, say = (k, o = {}) => S.events.push({ k, ...o });
+  const R = rng(seed), rnd = (x, y) => x + (y - x) * R(), S = { input: { x: 0, y: 0 }, weaponMode: 1, weaponTrigger: false, events: [], onShift: [], t: 0, mode: 'idle' }, say = (k, o = {}) => S.events.push({ k, ...o });
   const vPrev = V(), acc = V(), dir = V(0, 0, -1);
 
   function reset(z = -60, d = 0, y = 100) {
@@ -105,8 +105,8 @@ export function makeSim(seed = (Math.random() * 1e9) | 0) {
     if (best !== S.target) { S.target = best; S.lockK = 0; } S.reload -= dt;
     if (!best) return; const before = S.lockK; S.lockK = Math.min(1, S.lockK + dt / G.lockTime); if (before < 1 && S.lockK === 1) say('lock');
     a.subVectors(best.p, S.p); const d = a.length(), ang = (Math.acos(clamp(a.divideScalar(d).dot(dir), -1, 1)) * 180) / Math.PI;
-    if ([4,5].includes(S.weaponMode) && S.lockK === 1 && S.reload <= 0 && !S.missiles.some((m) => m.own && m.target === best)) { S.reload = S.weaponMode === 5 ? G.reload * 0.62 : G.reload; S.side = -(S.side || 1); pilot.jetPose(S.t, b, quat); const m = { own: true, side: S.side, target: best, p: V(S.side * 4.2, -0.9, -1).applyQuaternion(quat).add(b), v: S.v.clone(), dir: dir.clone(), s: 265, t0: S.t, end: S.t + 4 }; m.dir.addScaledVector(V(S.side * 0.16, -0.05, 0), 1).normalize(); S.missiles.push(m); say('own', { m }); }
-    if ([1,2,3].includes(S.weaponMode) && ang < G.gunCone && d < G.gunRange && S.t > S.burst + (S.weaponMode === 2 ? 0.16 : S.weaponMode === 3 ? 0.8 : 0.35)) { S.burst = S.t + (S.weaponMode === 2 ? 0.26 : S.weaponMode === 3 ? 0.18 : 0.42); say('gun'); }
+    if (S.weaponTrigger && [4,5].includes(S.weaponMode) && S.lockK === 1 && S.reload <= 0 && !S.missiles.some((m) => m.own && m.target === best)) { S.reload = S.weaponMode === 5 ? G.reload * 0.62 : G.reload; S.side = -(S.side || 1); pilot.jetPose(S.t, b, quat); const m = { own: true, side: S.side, target: best, p: V(S.side * 4.2, -0.9, -1).applyQuaternion(quat).add(b), v: S.v.clone(), dir: dir.clone(), s: 265, t0: S.t, end: S.t + 4 }; m.dir.addScaledVector(V(S.side * 0.16, -0.05, 0), 1).normalize(); S.missiles.push(m); say('own', { m }); }
+    if (S.weaponTrigger && [1,2,3].includes(S.weaponMode) && ang < G.gunCone && d < G.gunRange && S.t > S.burst + (S.weaponMode === 2 ? 0.16 : S.weaponMode === 3 ? 0.8 : 0.35)) { S.burst = S.t + (S.weaponMode === 2 ? 0.26 : S.weaponMode === 3 ? 0.18 : 0.42); say('gun'); }
     if (S.t < S.burst && S.t > S.shotAt) { S.shotAt = S.t + (S.weaponMode === 2 ? 0.027 : S.weaponMode === 3 ? 0.16 : 0.055); const tt = d / 900; pilot.jetPose(S.t, b, quat); b.add(V(0.7, 0.3, -9).applyQuaternion(quat)); a.copy(best.p).addScaledVector(best.v, tt).addScaledVector(S.v, -tt).sub(b); const e = d * 0.013; a.x += rnd(-e, e); a.y += rnd(-e, e); S.shots.push({ own: true, damage: S.weaponMode === 2 ? 5 : S.weaponMode === 3 ? 34 : G.gunDamage, p: b.clone(), v: a.normalize().multiplyScalar(S.weaponMode === 3 ? 1250 : 900).add(S.v).clone(), t0: S.t, end: S.t + 0.95 }); }
   }
   const quat = new THREE.Quaternion();
@@ -166,5 +166,5 @@ export function makeSim(seed = (Math.random() * 1e9) | 0) {
     }
   }
   reset();
-  return Object.assign(S, { step, flare, reset, dir, setWeapon(n) { S.weaponMode = Math.max(1, Math.min(5, n | 0)); S.reload = 0; S.burst = 0; S.lockK = 0; S.target = null; }, fireWeapon() { if (S.mode === 'play') weapons(0.016); }, begin() { reset(S.p.z, S.mode === 'over' ? 0 : S.d, clamp(S.p.y, 70, 160)); S.mode = 'play'; S.began = S.t; S.events.length = 0; startWave(1); S.nextSpawn = S.t + 2.6; }, update(dt) { const n = Math.max(1, Math.ceil(dt * 92)); for (let i = 0; i < n; i++) step(dt / n); } });
+  return Object.assign(S, { step, flare, reset, dir, setWeapon(n) { S.weaponMode = Math.max(1, Math.min(5, n | 0)); S.reload = 0; S.burst = 0; S.weaponTrigger = false; S.lockK = 0; S.target = null; }, fireWeapon() { if (S.mode === 'play') weapons(0.016); }, setWeaponTrigger(on) { S.weaponTrigger = !!on; }, begin() { reset(S.p.z, S.mode === 'over' ? 0 : S.d, clamp(S.p.y, 70, 160)); S.mode = 'play'; S.began = S.t; S.events.length = 0; startWave(1); S.nextSpawn = S.t + 2.6; }, update(dt) { const n = Math.max(1, Math.ceil(dt * 92)); for (let i = 0; i < n; i++) step(dt / n); } });
 }
